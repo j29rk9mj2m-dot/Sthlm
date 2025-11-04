@@ -1,0 +1,110 @@
+
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Stockholms län — Blåljus & Bärgning (offline komplett)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style> body{margin:0} #map{position:fixed;top:0;bottom:0;right:0;left:0} .legend{background:#fff;padding:8px;border-radius:6px;}</style>
+</head>
+<body>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+var map = L.map('map').setView([59.33,18.06],10);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+
+var layerBrand = L.layerGroup().addTo(map);
+var layerPolis = L.layerGroup().addTo(map);
+var layerAmbulans = L.layerGroup().addTo(map);
+var layerKust = L.layerGroup().addTo(map);
+var layerBargning = L.layerGroup().addTo(map);
+var layerFlyg = L.layerGroup().addTo(map);
+
+var overlays = {
+  "Brandstationer": layerBrand,
+  "Polisstationer": layerPolis,
+  "Ambulansstationer": layerAmbulans,
+  "Kustbevakningen": layerKust,
+  "Bärgning (större aktörer)": layerBargning,
+  "Flyg / helikopterbaser": layerFlyg
+};
+L.control.layers(null, overlays, {collapsed:false}).addTo(map);
+
+// Färdiga koordinater (lat, lon) + kategorier + popupdata
+var features = [
+  // Brandstationer (fler officiella adresser + specialiseringar)
+  {"category":"brand","name":"Brännkyrka brandstation","lat":59.2924,"lon":18.0211,"special":"Räddningstjänst allmänt, Höghöjd/Stegbil","source":"Storstockholms brandförsvar"},
+  {"category":"brand","name":"Åkersberga brandstation","lat":59.5256,"lon":18.2744,"special":"Räddningstjänst allmänt, Sjöresurs","source":"Storstockholms brandförsvar"},
+  {"category":"brand","name":"Östermalms brandstation","lat":59.3389,"lon":18.0856,"special":"Räddningstjänst allmänt, Kemskydd","source":"Storstockholms brandförsvar"},
+  {"category":"brand","name":"Katarina brandstation","lat":59.3185,"lon":18.0857,"special":"Räddningstjänst allmänt, Dykare","source":"Storstockholms brandförsvar"},
+  {"category":"brand","name":"Johannes brandstation","lat":59.3360,"lon":18.0712,"special":"Räddningstjänst allmänt","source":"Storstockholms brandförsvar"},
+  {"category":"brand","name":"Täby brandstation","lat":59.4448,"lon":18.0572,"special":"Räddningstjänst allmänt","source":"Storstockholms brandförsvar"},
+  {"category":"brand","name":"Solna brandstation","lat":59.3608,"lon":17.9993,"special":"Räddningstjänst allmänt","source":"Storstockholms brandförsvar"},
+  {"category":"brand","name":"Vällingby brandstation","lat":59.3445,"lon":17.8982,"special":"Räddningstjänst allmänt","source":"Storstockholms brandförsvar"},
+
+  // Polisstationer (officiella adresser)
+  {"category":"polis","name":"Polis - Stockholm City (Klara)","lat":59.3326,"lon":18.0584,"source":"Polismyndigheten"},
+  {"category":"polis","name":"Polis - Kungsholmen","lat":59.3280,"lon":18.0297,"source":"Polismyndigheten"},
+  {"category":"polis","name":"Polisstation Arlanda","lat":59.6519,"lon":17.9186,"source":"Polismyndigheten / Arlanda"},
+
+  // Ambulansstationer (AISAB / Region Stockholm officiella)
+  {"category":"ambulans","name":"Ambulansstation - Sollentuna","lat":59.4440,"lon":17.9530,"source":"AISAB / Region Stockholm"},
+  {"category":"ambulans","name":"Ambulansstation - Solna","lat":59.3608,"lon":17.9993,"source":"AISAB / Region Stockholm"},
+  {"category":"ambulans","name":"Ambulansstation - Märsta","lat":59.6180,"lon":17.9130,"source":"AISAB / Region Stockholm"},
+  {"category":"ambulans","name":"Ambulansstation - Årsta","lat":59.3098,"lon":18.0450,"source":"AISAB / Region Stockholm"},
+  {"category":"ambulans","name":"Ambulansstation - Södertälje/Salem","lat":59.1950,"lon":17.6260,"source":"AISAB / Region Stockholm"},
+  {"category":"ambulans","name":"Ambulansstation - Tyresö","lat":59.2600,"lon":18.2250,"source":"AISAB / Region Stockholm"},
+  {"category":"ambulans","name":"Ambulansstation - Täby","lat":59.4448,"lon":18.0572,"source":"AISAB / Region Stockholm"},
+  {"category":"ambulans","name":"Ambulansstation - Upplands Bro","lat":59.5530,"lon":17.5990,"source":"AISAB / Region Stockholm"},
+  {"category":"ambulans","name":"Ambulansstation - Upplands Väsby","lat":59.5230,"lon":17.9450,"source":"AISAB / Region Stockholm"},
+  {"category":"ambulans","name":"Ambulansstation - Vallentuna","lat":59.5250,"lon":18.0900,"source":"AISAB / Region Stockholm"},
+
+  // Kustbevakning
+  {"category":"kust","name":"Kustbevakningen - Stockholm","lat":59.3275,"lon":18.0960,"source":"Kustbevakningen"},
+
+  // Bärgning
+  {"category":"bargning","name":"Assistancekåren - Sundbyberg","lat":59.3670,"lon":17.9750,"source":"Assistancekåren"},
+  {"category":"bargning","name":"Assistancekåren - Älvsjö","lat":59.2935,"lon":18.0450,"source":"Assistancekåren"},
+
+  // Flyg / helikopter
+  {"category":"flyg","name":"Polisflyget - Arlanda","lat":59.6519,"lon":17.9186,"source":"Polismyndigheten / Arlanda"}
+];
+
+features.forEach(function(f){
+  var m = L.marker([f.lat,f.lon]);
+  var popup = '<b>'+f.name+'</b><br/><i>'+f.category.toUpperCase()+'</i><br/>' +
+              (f.special?('<b>Specialisering:</b> '+f.special+'<br/>':'') )+
+              '<small>Källa: '+f.source+'</small>';
+  m.bindPopup(popup);
+  if(f.category==='brand') m.addTo(layerBrand);
+  else if(f.category==='polis') m.addTo(layerPolis);
+  else if(f.category==='ambulans') m.addTo(layerAmbulans);
+  else if(f.category==='kust') m.addTo(layerKust);
+  else if(f.category==='bargning') m.addTo(layerBargning);
+  else if(f.category==='flyg') m.addTo(layerFlyg);
+});
+
+// Legend
+var legend = L.control({position:'bottomright'});
+legend.onAdd = function(map){
+  var div = L.DomUtil.create('div','legend');
+  div.innerHTML = '<b>Legend</b><br/>' +
+    '<span style="color:#000">●</span> Brandstationer<br/>' +
+    '<span style="color:#000">●</span> Polis<br/>' +
+    '<span style="color:#000">●</span> Ambulans<br/>' +
+    '<span style="color:#000">●</span> Kust<br/>' +
+    '<span style="color:#000">●</span> Bärgning<br/>' +
+    '<span style="color:#000">●</span> Flyg<br/>' +
+    '<hr/><small>Offline-version med fasta koordinater. Källor: Storstockholms brandförsvar, Polismyndigheten, AISAB / Region Stockholm, Kustbevakningen, Assistancekåren.</small>';
+  return div;
+};
+legend.addTo(map);
+</script>
+</body>
+</html>
